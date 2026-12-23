@@ -7,6 +7,10 @@
 # to dodge false idle-resume triggers aren't needed here: swayidle's `resume`
 # handler (wired in sway config) does the killing instead.
 
+# No `set -e`: a failing helper (walker missing, one output refusing focus) must not stop the
+# screensaver from appearing on the other outputs.
+set -uo pipefail
+
 VERSION="1.1.1"
 case "${1:-}" in
   --version|-V) echo "sgc-screensaver $VERSION"; exit 0 ;;

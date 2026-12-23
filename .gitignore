@@ -1,0 +1,9 @@
+# Release files made by packaging/package.sh
+/dist/
+
+# Editors and OS
+*.swp
+*~
+.idea/
+.vscode/
+.DS_Store
