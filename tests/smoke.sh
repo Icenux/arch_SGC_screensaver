@@ -56,9 +56,11 @@ echo fake > "$HOME/.local/share/sgc-screensaver/sgc.mp4"
 : > "$LOG"
 "$LAUNCH"
 [ "$(grep -c 'exec -- mpv' "$LOG")" = 2 ] || fail "expected one mpv per output (2)"
-grep 'exec -- mpv' "$LOG" | grep -q -- '--fullscreen' || fail "mpv is not fullscreen"
-grep 'exec -- mpv' "$LOG" | grep -q -- '--wayland-app-id=org.sgc.screensaver' || fail "wrong app id"
-grep 'exec -- mpv' "$LOG" | grep -q "$HOME/.local/share/sgc-screensaver/sgc.mp4" || fail "wrong video path"
+# Capture first: `grep | grep -q` under pipefail fails at random when grep -q exits early (SIGPIPE).
+mpv_calls=$(grep 'exec -- mpv' "$LOG")
+grep -q -- '--fullscreen' <<< "$mpv_calls" || fail "mpv is not fullscreen"
+grep -q -- '--wayland-app-id=org.sgc.screensaver' <<< "$mpv_calls" || fail "wrong app id"
+grep -q "$HOME/.local/share/sgc-screensaver/sgc.mp4" <<< "$mpv_calls" || fail "wrong video path"
 [ "$(grep 'focus output' "$LOG" | tail -1)" = "swaymsg focus output A" ] || fail "focus was not restored to the first output"
 
 echo "== launcher does nothing when the screensaver is already running"

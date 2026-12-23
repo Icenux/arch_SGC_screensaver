@@ -1,5 +1,5 @@
 name: CI
-# Syntax check, ShellCheck, a smoke test of the scripts and a trial build of both packages on every PR and
+# `make check` (syntax, ShellCheck, smoke test of the scripts) and a trial build of both packages on every PR and
 # push to main. nfpm is pinned (version + SHA256) like in release.yml: bump both files together.
 on:
   pull_request:
@@ -24,17 +24,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Syntax
-        run: |
-          bash -n local-bin/sgc-launch-screensaver local-bin/sgc-kill-screensaver \
-            legacy-hyprland/omarchy-hooks/post-update packaging/package.sh tests/smoke.sh
-          sh -n packaging/files/postinst.sh
-      - name: ShellCheck
-        run: |
-          shellcheck local-bin/sgc-launch-screensaver local-bin/sgc-kill-screensaver \
-            legacy-hyprland/omarchy-hooks/post-update packaging/package.sh packaging/files/postinst.sh tests/smoke.sh
+      - name: Syntax and ShellCheck
+        run: make lint
       - name: Smoke test (launcher and kill script with stand-ins, nothing real is started)
-        run: bash tests/smoke.sh
+        run: make test
 
   package:
     runs-on: ubuntu-latest
